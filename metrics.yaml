@@ -1,0 +1,575 @@
+# 指标注册表：由 build_kb.py 从数据字典、指标模版与数据明细生成
+revision: "2026-11-16"
+metrics:
+  - code: leads_cnt
+    name: "线索人数"
+    kind: "去重人数"
+    unit: "人"
+    direction: "合理范围"
+    stage: "线索"
+    business_goal: "数量合适"
+    level: "一级"
+    additivity: "可在以下维度相加：同层级渠道；不可在以下维度相加：月份、区域"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: funnel_by_channel, column: leads_cnt, coverage: "MTD: 2024-01 至 2026-10，569/571 行有值；YTD: 2024-01 至 2026-10，578/578 行有值"}
+      - {table: funnel_by_region, column: leads_cnt, coverage: "MTD: 2025-01 至 2026-10，1432/1444 行有值；YTD: 2025-01 至 2026-10，1458/1478 行有值"}
+      - {table: channel_efficiency, column: leads_cnt, coverage: "MTD: 2024-01 至 2026-10，467/469 行有值；YTD: 2024-01 至 2026-10，476/476 行有值"}
+    definition: "统计期内获取的潜在客户人数，按客户手机号去重；不是线索记录数。渠道及线上/线下层级采用“平均归因”：同一客户被 N 个渠道触达时按 1/N 分摊，故渠道人数可为小数，各渠道合计等于总人数。YTD 为跨月去重累计，不等于各月 MTD 相加。OEM 线索人数不是 P1 线索组数，也不是 AI OB 新增下发线索组。"
+    note: "模版把方向定为「合理范围」，但未给出范围。"
+  - code: visit_cnt
+    name: "客流人数"
+    kind: "去重人数"
+    unit: "人"
+    direction: "越高越好"
+    stage: "客流"
+    business_goal: "客流多"
+    level: "一级"
+    additivity: "可在以下维度相加：同层级渠道；不可在以下维度相加：月份、区域"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: funnel_by_channel, column: visit_cnt, coverage: "MTD: 2024-01 至 2026-10，569/571 行有值；YTD: 2024-01 至 2026-10，578/578 行有值"}
+      - {table: funnel_by_region, column: visit_cnt, coverage: "MTD: 2025-01 至 2026-10，1433/1444 行有值；YTD: 2025-01 至 2026-10，1476/1478 行有值"}
+      - {table: channel_efficiency, column: visit_cnt, coverage: "MTD: 2024-01 至 2026-10，467/469 行有值；YTD: 2024-01 至 2026-10，476/476 行有值"}
+    definition: "统计期内到店客流按客户手机号去重的人数，单店口径、同店去重。有效客流需满足接待结束、非订单后到店、关联机会三个条件。渠道维度为归因后的客流人数；YTD 为跨月去重累计。不是客流人次，也不是到店机会量。"
+  - code: order_cnt
+    name: "订单量"
+    kind: "计数"
+    unit: "台"
+    direction: "越高越好"
+    stage: "订单"
+    business_goal: "订单多"
+    level: "一级"
+    additivity: "可在以下维度相加：同层级渠道、月份、区域"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: funnel_by_channel, column: order_cnt, coverage: "MTD: 2024-01 至 2026-10，571/571 行有值；YTD: 2024-01 至 2026-10，578/578 行有值"}
+      - {table: funnel_by_region, column: order_cnt, coverage: "MTD: 2025-01 至 2026-10，1441/1444 行有值；YTD: 2025-01 至 2026-10，1476/1478 行有值"}
+      - {table: channel_efficiency, column: order_cnt, coverage: "MTD: 2024-01 至 2026-10，469/469 行有值；YTD: 2024-01 至 2026-10，476/476 行有值"}
+    definition: "统计期内有效销售订单按订单号去重的数量。有效订单需满足订单类型与订单状态条件，并排除退车订单（订单类型 14031002）。渠道维度为归因后的订单量；YTD 为累计。不是下订机会数。区域层级订单不去重，全国等于四区合计。"
+  - code: leads_visit_conv_30d
+    name: "线索-客流30天绝对转化"
+    kind: "cohort 转化率"
+    unit: "比率"
+    direction: "越高越好"
+    stage: "线索-客流转化"
+    business_goal: "转化高"
+    level: "一级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: funnel_by_channel, column: leads_visit_conv_30d, coverage: "MTD: 2025-01 至 2026-10，365/571 行有值；YTD: 2025-01 至 2026-10，374/578 行有值"}
+      - {table: funnel_by_region, column: leads_visit_conv_30d, coverage: "MTD: 2025-01 至 2026-10，1344/1444 行有值；YTD: 2025-01 至 2026-10，1370/1478 行有值"}
+      - {table: channel_efficiency, column: leads_visit_conv_30d, coverage: "MTD: 2025-01 至 2026-10，299/469 行有值；YTD: 2025-01 至 2026-10，308/476 行有值"}
+    definition: "绝对转化（cohort）口径：统计期线索中，在留资后 30 天内发生首次有效到店的线索人数 ÷ 统计期线索人数。分子不限到店发生月份，因此不同于“当期客流人数 ÷ 当期线索人数”。单位 %。近月因 30 天观察窗口未满可能偏低。performance 表与区域表现表亦称“线索-客流30天转化率”。"
+  - code: leads_order_conv_180d
+    name: "线索-订单180天绝对转化"
+    kind: "cohort 转化率"
+    unit: "比率"
+    direction: "越高越好"
+    stage: "客流-订单转化"
+    business_goal: "转化高"
+    level: "一级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: funnel_by_channel, column: leads_order_conv_180d, coverage: "MTD: 2025-01 至 2026-10，365/571 行有值；YTD: 2025-01 至 2026-10，374/578 行有值"}
+      - {table: funnel_by_region, column: leads_order_conv_180d, coverage: "MTD: 2025-01 至 2026-10，1344/1444 行有值；YTD: 2025-01 至 2026-10，1370/1478 行有值"}
+      - {table: channel_efficiency, column: leads_order_conv_180d, coverage: "MTD: 2025-01 至 2026-10，299/469 行有值；YTD: 2025-01 至 2026-10，308/476 行有值"}
+    definition: "绝对转化（cohort）口径：统计期线索中，在留资后 180 天内产生有效订单的线索人数 ÷ 统计期线索人数。分子不限下单发生月份，因此不同于“当期订单量 ÷ 当期线索人数”。单位 %。近月因 180 天窗口未满可能偏低（右删失）。performance 表与区域表现表亦称“线索-订单180天转化率”。"
+    note: "指标模版写作「客流-订单 180天绝对转化」，数据与字典为「线索-订单」，分母是线索人数。以数据为准，名称待业务确认。"
+  - code: leads_contribution_rate
+    name: "线索人数贡献%"
+    kind: "占比"
+    unit: "比率"
+    direction: "合理范围"
+    stage: "线索"
+    business_goal: "结构健康"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "该渠道 leads_cnt ÷ 同期 ALL 的 leads_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: channel_efficiency, column: leads_contribution_rate, coverage: "MTD: 2024-01 至 2026-10，467/469 行有值；YTD: 2024-01 至 2026-10，476/476 行有值"}
+      - {table: funnel_by_channel, column: leads_share_all, coverage: "MTD: 2024-01 至 2026-10，535/571 行有值；YTD: 2024-01 至 2026-10，544/578 行有值"}
+    definition: "该渠道线索人数 ÷ 同期全部渠道线索人数 × 100%。平台贡献率合计等于 100%；分母是全渠道总人数（all/all/all），不是线上合计。用于看渠道结构占比，不用于判断规模大小。"
+  - code: visit_contribution_rate
+    name: "客流人数贡献%"
+    kind: "占比"
+    unit: "比率"
+    direction: "合理范围"
+    stage: "客流"
+    business_goal: "结构健康"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "该渠道 visit_cnt ÷ 同期 ALL 的 visit_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: channel_efficiency, column: visit_contribution_rate, coverage: "MTD: 2024-01 至 2026-10，467/469 行有值；YTD: 2024-01 至 2026-10，476/476 行有值"}
+      - {table: funnel_by_channel, column: visit_share_all, coverage: "MTD: 2024-01 至 2026-10，535/571 行有值；YTD: 2024-01 至 2026-10，544/578 行有值"}
+    definition: "该渠道客流人数 ÷ 同期全部渠道客流人数 × 100%。平台贡献率合计等于 100%；分母为全渠道总客流（all/all/all），不是线上合计。用于看渠道结构占比。"
+  - code: order_contribution_rate
+    name: "订单量贡献%"
+    kind: "占比"
+    unit: "比率"
+    direction: "合理范围"
+    stage: "订单"
+    business_goal: "结构合适"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "该渠道 order_cnt ÷ 同期 ALL 的 order_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: channel_efficiency, column: order_contribution_rate, coverage: "MTD: 2024-01 至 2026-10，469/469 行有值；YTD: 2024-01 至 2026-10，476/476 行有值"}
+      - {table: funnel_by_channel, column: order_share_all, coverage: "MTD: 2024-01 至 2026-10，537/571 行有值；YTD: 2024-01 至 2026-10，544/578 行有值"}
+    definition: "该渠道订单量 ÷ 同期全部渠道订单量 × 100%。平台贡献率合计等于 100%；分母为全渠道总订单（all/all/all）。"
+  - code: leads_share_online
+    name: "线索占比（线上）"
+    kind: "占比"
+    unit: "比率"
+    direction: "未声明"
+    stage: "线索"
+    business_goal: "结构健康"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "该渠道 leads_cnt ÷ 同期 ON 的 leads_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: funnel_by_channel, column: leads_share_online, coverage: "MTD: 2024-01 至 2026-10，399/571 行有值；YTD: 2024-01 至 2026-10，408/578 行有值"}
+    definition: "该组合线索人数 ÷ 同期线上合计（线上/all/all）线索人数。用于看各平台在线上内部的份额。仅线上子渠道有意义；线下行与线上汇总行源表为空。源表中文表头简写为“线索”，英文 leads_online_rate 表明为线上占比。"
+  - code: visit_share_online
+    name: "客流占比（线上）"
+    kind: "占比"
+    unit: "比率"
+    direction: "未声明"
+    stage: "客流"
+    business_goal: "结构健康"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "该渠道 visit_cnt ÷ 同期 ON 的 visit_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: funnel_by_channel, column: visit_share_online, coverage: "MTD: 2024-01 至 2026-10，399/571 行有值；YTD: 2024-01 至 2026-10，408/578 行有值"}
+    definition: "该组合客流人数 ÷ 同期线上合计（线上/all/all）客流人数。用于看各平台在线上内部的客流份额。仅线上子渠道有意义；线下行与线上汇总行源表为空。"
+  - code: order_share_online
+    name: "订单占比（线上）"
+    kind: "占比"
+    unit: "比率"
+    direction: "未声明"
+    stage: "订单"
+    business_goal: "结构合适"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "该渠道 order_cnt ÷ 同期 ON 的 order_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: funnel_by_channel, column: order_share_online, coverage: "MTD: 2024-01 至 2026-10，401/571 行有值；YTD: 2024-01 至 2026-10，408/578 行有值"}
+    definition: "该组合订单量 ÷ 同期线上合计（线上/all/all）订单量。用于看各平台在线上内部的订单份额。仅线上子渠道有意义；线下行与线上汇总行源表为空。"
+  - code: channel_exclusive_rate
+    name: "渠道独占率"
+    kind: "比率"
+    unit: "比率"
+    direction: "越高越好"
+    stage: "线索"
+    business_goal: "重复少"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: channel_efficiency, column: channel_exclusive_rate, coverage: "MTD: 2024-01 至 2026-10，433/469 行有值；YTD: 2024-01 至 2026-10，442/476 行有值"}
+    definition: "该渠道独占线索人数 ÷ 该渠道线索人数，等于 1 − 重复率。独占指同期仅在该渠道出现、未被其他渠道重复触达的客户。平台层判定平台间重叠，线上/线下层判定线上线下重叠，不同层级判定范围不同，不能跨层直比。越高说明渠道重叠越低。"
+  - code: channel_acquisition_rate
+    name: "渠道拉新率"
+    kind: "比率"
+    unit: "比率"
+    direction: "越高越好"
+    stage: "线索"
+    business_goal: "重复少"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径待业务确认"
+    locations:
+      - {table: channel_efficiency, column: channel_acquisition_rate, coverage: "MTD: 2024-01 至 2026-10，433/469 行有值；YTD: 2024-01 至 2026-10，442/476 行有值"}
+    definition: "该渠道线索人数中“新客”人数占比 = 新客线索人数 ÷ 该渠道线索人数。新客指首次进入宝马线索池、历史无留资或触达记录的客户。反映渠道带来增量新客的能力，不是线索增速，也不是新增线索组占比。源表未附新客判定窗口，当前按“历史首次留资”理解，口径待业务确认；平台层与线上汇总层分母可能不一致。"
+  - code: avg_leads_per_person
+    name: "人均线索量"
+    kind: "均值"
+    unit: "条/人"
+    direction: "未声明"
+    stage: "线索"
+    business_goal: "重复少"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径待业务确认"
+    locations:
+      - {table: channel_efficiency, column: avg_leads_per_person, coverage: "MTD: 2024-01 至 2026-10，433/469 行有值；YTD: 2024-01 至 2026-10，442/476 行有值"}
+    definition: "该渠道线索记录条数 ÷ 该渠道去重线索人数，反映同一客户在该渠道的平均留资或触达次数；大于 1 表示存在重复留资或多条线索记录。不是每个销售顾问的线索量，也不是线索人数。源表未单列分子，不能仅凭线索人数复算；线上汇总层与平台层分母不同，不能按平台值加权还原。分子口径待业务确认。"
+  - code: non_local_rate
+    name: "非本地线索率"
+    kind: "比率"
+    unit: "比率"
+    direction: "越低越好"
+    stage: "线索-客流转化"
+    business_goal: "发得准"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径待业务确认"
+    locations:
+      - {table: channel_efficiency, column: non_local_rate, coverage: "MTD: 2024-01 至 2026-10，433/469 行有值；YTD: 2024-01 至 2026-10，442/476 行有值"}
+    definition: "该渠道线索中非本地线索人数占比 = 非本地线索人数 ÷ 线索人数。按线索手机号归属地 / LBS 与经销商本地服务范围判定，属“发得准”质量指标。与客户意向表中“非本地线索”拒绝原因提及率不是同一指标（后者分母为有意向但拒绝人数）。2024 年部分渠道为 0 或空，可能是未产出，不等于真实为零。判定来源待业务确认。"
+  - code: invalid_phone_rate
+    name: "空号率"
+    kind: "比率"
+    unit: "比率"
+    direction: "越低越好"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径待业务确认"
+    locations:
+      - {table: channel_efficiency, column: invalid_phone_rate, coverage: "MTD: 2024-01 至 2026-10，433/469 行有值；YTD: 2024-01 至 2026-10，442/476 行有值"}
+    definition: "该渠道线索中空号或无效手机号人数占比 = 无效手机号线索人数 ÷ 线索人数。属“无效少”质量指标。与 VCIC 意向标签中的“无效手机号”相关但不等同，OEM 渠道表按线索手机号有效性统计。2024 年多为 0 或空，可能是未产出，不等于真实为零。判定来源待业务确认。"
+  - code: leads_visit_avg_days
+    name: "线索-客流平均间隔天数"
+    kind: "均值"
+    unit: "天"
+    direction: "越低越好"
+    stage: "线索-客流转化"
+    business_goal: "转化快"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: channel_efficiency, column: leads_visit_avg_days, coverage: "MTD: 2024-01 至 2026-10，400/469 行有值；YTD: 2024-01 至 2026-10，408/476 行有值"}
+    definition: "统计期线索从产生到首次有效到店的平均自然日间隔；仅统计留资后 30 天内到店的线索（与 30 天绝对转化同一批），未到店线索不计入分母。反映渠道线索的到店速度，不是线索到订单间隔。"
+  - code: leads_order_avg_days
+    name: "线索-订单平均间隔天数"
+    kind: "均值"
+    unit: "天"
+    direction: "越低越好"
+    stage: "客流-订单转化"
+    business_goal: "转化快"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: channel_efficiency, column: leads_order_avg_days, coverage: "MTD: 2024-01 至 2026-10，397/469 行有值；YTD: 2024-01 至 2026-10，408/476 行有值"}
+    definition: "统计期线索从产生到首次下单的平均自然日间隔；仅统计留资后 180 天内下单的线索（与 180 天绝对转化同一批），未下单线索不计入分母。不是客流到订单间隔；源表个别中文表头写作“客流-订单”，以英文字段 leads_order_avg_days 为准。"
+    note: "指标模版写作「客流-订单 平均转化天数」，数据为线索到订单的间隔。"
+  - code: cp_leads
+    name: "CP Leads"
+    kind: "单位成本"
+    unit: "元/条"
+    direction: "越低越好"
+    stage: "线索"
+    business_goal: "成本合适"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径待业务确认"
+    locations:
+      - {table: channel_efficiency, column: cp_leads, coverage: "MTD: 全空；YTD: 2024-01 至 2026-10，171/476 行有值"}
+    definition: "单条线索成本 = 投放金额 ÷ 线索量。CP 的“线索量”为渠道或媒体口径的线索条数，与同表“线索人数”（去重人数）不同，不能用投放金额 ÷ 线索人数复算。单位：元/条。源表 MTD 多数无值、YTD 有值，使用前先核对投放金额与分母口径是否同期同渠道。分母口径待业务确认。"
+  - code: cp_show_up
+    name: "CP Show Up"
+    kind: "单位成本"
+    unit: "元/次"
+    direction: "越低越好"
+    stage: "客流"
+    business_goal: "成本合适"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径待业务确认"
+    locations:
+      - {table: channel_efficiency, column: cp_show_up, coverage: "MTD: 全空；YTD: 2024-01 至 2026-10，171/476 行有值"}
+    definition: "单次到店成本 = 投放金额 ÷ 到店量。分母为到店量（客流人次或媒体口径到店量），不是同表“客流人数”（去重人数），不能直接复算。单位：元/次（按业务口径）。源表 MTD 多数无值、YTD 有值。分母口径待业务确认。"
+  - code: cp_order
+    name: "CP Order"
+    kind: "单位成本"
+    unit: "元/台"
+    direction: "越低越好"
+    stage: "订单"
+    business_goal: "成本合适"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径待业务确认"
+    locations:
+      - {table: channel_efficiency, column: cp_order, coverage: "MTD: 全空；YTD: 2024-01 至 2026-10，171/476 行有值"}
+    definition: "单台订单成本 = 投放金额 ÷ 订单量。分母为订单台数或媒体口径订单量，不是同表“订单量”（按订单号去重），不能直接复算。单位：元/台。源表 MTD 多数无值、YTD 有值。分母口径待业务确认。"
+  - code: ad_spend
+    name: "投放金额"
+    kind: "金额"
+    unit: "元"
+    direction: "未声明"
+    stage: "线索"
+    business_goal: "投入稳定"
+    level: "未列入模版"
+    additivity: "可在以下维度相加：同层级渠道、月份；不可在以下维度相加：区域"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: channel_efficiency, column: ad_spend, coverage: "MTD: 全空；YTD: 2024-01 至 2026-10，171/476 行有值"}
+    definition: "统计期内该渠道或平台的媒体投放费用合计（元）。YTD 为年初至当期累计，MTD 为当月。源表 2026-10 MTD 未产出、部分平台缺失；投放金额与 CP 的分母必须使用同一渠道、同一期间、同一媒体口径。"
+  - code: signed_dealer_cnt
+    name: "签约经销商家数"
+    kind: "计数"
+    unit: "家"
+    direction: "未声明"
+    stage: "线索"
+    business_goal: "签约稳定"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: channel_efficiency, column: signed_dealer_cnt, coverage: "MTD: 全空；YTD: 全空"}
+    definition: "统计期内与该媒体平台或渠道签约的经销商数量（家）。反映渠道覆盖与投入稳定性。源表当前全为空（数据方未产出），不可与在网经销商数、活跃经销商数混淆。"
+    note: "源表全空，暂不可用。"
+  - code: tagged_cnt
+    name: "意向识别总人数"
+    kind: "人数"
+    unit: "人"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: tagged_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+    definition: "当期该渠道维度下完成客户意向识别（AI 外呼 / VCIC 话单解析，具备 L1 意向标签）的客户人数，作为意向占比类指标的分母。不是全部线索人数，只有被识别到的客户才计入；包含明确有意向、无明确有意向、无法判断意向、无效手机号等 L1 分类。"
+    note: "all 行不是各平台之和，不可跨渠道相加。"
+  - code: intention_cnt
+    name: "有意向人数"
+    kind: "人数"
+    unit: "人"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: intention_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+    definition: "客户意向 L1 为“明确有购车意向”的客户人数，包含 L2 高、中、低三档；不含无明确意向、无法判断意向、无效手机号。"
+  - code: high_intention_cnt
+    name: "高意向人数"
+    kind: "人数"
+    unit: "人"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: high_intention_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+    definition: "客户意向 L2 强度为“高意向”的客户人数（客户给出具体到店时间），是有意向人数的子集。源表无英文列名。"
+  - code: no_intention_cnt
+    name: "无意向人数"
+    kind: "人数"
+    unit: "人"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: no_intention_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+    definition: "客户意向 L1 为“无明确购车意向”的客户人数。与有意向人数互斥，两者合计小于等于总人数，差额为无法判断意向与无效手机号。"
+  - code: intention_refused_cnt
+    name: "有意向但拒绝人数"
+    kind: "人数"
+    unit: "人"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: intention_refused_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+    definition: "有意向客户中明确拒绝到店邀约（is_agree_to_visit = 否）的人数。是九类拒绝原因提及率的分母，不是总人数。"
+  - code: intention_rate
+    name: "有意向人数占比"
+    kind: "比率"
+    unit: "比率"
+    direction: "越高越好"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "intention_cnt ÷ tagged_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: intention_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: channel_efficiency, column: intention_rate, coverage: "MTD: 全空；YTD: 全空"}
+    definition: "该渠道有意向客户数 ÷ 该渠道具备意向标签的客户总数（总人数）。有意向指 VCIC / AI 外呼解析的 L1“明确有购车意向”，包含高、中、低意向。分母只含已识别意向的客户，不是全部线索人数。渠道效率表该列当前为空，需从客户意向数据表按同期同渠道回填。"
+    note: "channel_efficiency 表该列全空，取数用 customer_intention 表。"
+  - code: high_intention_rate
+    name: "高意向人数占比"
+    kind: "比率"
+    unit: "比率"
+    direction: "越高越好"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "high_intention_cnt ÷ tagged_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: high_intention_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: channel_efficiency, column: high_intention_rate, coverage: "MTD: 全空；YTD: 全空"}
+    definition: "该渠道高意向客户数 ÷ 该渠道具备意向标签的客户总数。高意向指 L2“高意向”（客户给出具体到店时间），是有意向的子集。分母不是全部线索人数。渠道效率表该列当前为空，需从客户意向数据表按同期同渠道回填。"
+    note: "channel_efficiency 表该列全空，取数用 customer_intention 表。"
+  - code: no_intention_rate
+    name: "无意向占比"
+    kind: "比率"
+    unit: "比率"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "no_intention_cnt ÷ tagged_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: no_intention_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+    definition: "无意向人数 ÷ 总人数。"
+  - code: refusal_mention_cnt
+    name: "拒绝原因提及人数"
+    kind: "人数（多选）"
+    unit: "人"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: refusal_away_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_non_local_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_not_urgent_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_price_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_store_far_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_online_enough_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_compare_stores_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_test_driven_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_long_wait_cnt, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+    definition: "有意向但拒绝到店的客户中，提及“没时间或临时在外地”原因的人数。多选计数，一人可命中多个原因；源表数量区与提及率区使用同一列名，此处按区加注。"
+    note: "九类原因各占一列，列名 refusal_<原因>_cnt；一人可命中多个原因，各原因不可相加。"
+  - code: refusal_mention_rate
+    name: "拒绝原因提及率"
+    kind: "比率（多选）"
+    unit: "比率"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "质量高"
+    level: "未列入模版"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "refusal_<原因>_cnt ÷ intention_refused_cnt"
+    status: "口径已有定义"
+    locations:
+      - {table: customer_intention, column: refusal_away_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_non_local_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_not_urgent_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_price_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_store_far_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_online_enough_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_compare_stores_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_test_driven_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+      - {table: customer_intention, column: refusal_long_wait_rate, coverage: "MTD: 2026-04 至 2026-08，25/25 行有值；YTD: 2026-08 至 2026-08，5/5 行有值"}
+    definition: "每一项 = 提到该原因的人数 ÷ 有意向但拒绝人数 × 100%。九类原因各自一项，分子是提到这一原因的人数。（数据字典以其中一项为例：临时在外地人数 ÷ 有意向但拒绝人数 × 100%。九类原因多选，提及率合计可超过 100%。）"
+    note: "九类原因各占一列，列名 refusal_<原因>_rate；九项合计可超过 100%。"
+  - code: follow_rate
+    name: "线索组跟进覆盖度"
+    kind: "比率"
+    unit: "比率"
+    direction: "越高越好"
+    stage: "线索-客流转化"
+    business_goal: "跟得快"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: dealer_diligence, column: follow_rate, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+    definition: "当期有跟进记录的线索组数 ÷ 当期线索组总数。反映经销商对线索组的跟进覆盖广度，零跟进组计入分母。分母是线索组（按 oppty id 去重），不是线索人数；率类不可跨期加总。源表另按覆盖度区间给出经销商家数分布。"
+  - code: first_follow_hours
+    name: "经销商首跟间隔小时"
+    kind: "均值"
+    unit: "小时"
+    direction: "越低越好"
+    stage: "线索-客流转化"
+    business_goal: "跟得快"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: dealer_diligence, column: first_follow_hours, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+    definition: "新增线索组从创建到首次有效跟进的平均间隔小时数。按工作时间窗口（08:00–19:00，每日 11 小时）折算，排除非工作时间；未跟进线索组不计入分母。越低越好。单位：小时。"
+  - code: follow_times
+    name: "线索组平均跟进次数"
+    kind: "均值"
+    unit: "次/组"
+    direction: "越高越好"
+    stage: "线索-客流转化"
+    business_goal: "跟得快"
+    level: "二级"
+    additivity: "任何维度上都不可相加或求平均，只能读取对应行的值"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: dealer_diligence, column: follow_times, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+    definition: "新增线索组在当期的人均跟进次数 = 跟进次数合计 ÷ 有跟进的线索组数。零跟进组不计入分母（D-053 口径）；跨店汇总用分子分母总量相除，不能对经销商均值再平均。单位：次/组。"
+  - code: diligence_dealer_share
+    name: "勤勉度分档经销商占比"
+    kind: "分布占比"
+    unit: "比率"
+    direction: "未声明"
+    stage: "线索-客流转化"
+    business_goal: "跟得快"
+    level: "未列入模版"
+    additivity: "可在以下维度相加：同一指标的各分档"
+    recompute: "不可由现有列重算"
+    status: "口径已有定义"
+    locations:
+      - {table: dealer_diligence, column: follow_rate_dealer_share_lt80, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: follow_rate_dealer_share_80_90, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: follow_rate_dealer_share_90_95, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: follow_rate_dealer_share_ge95, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: first_follow_hours_dealer_share_lt1h, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: first_follow_hours_dealer_share_1_2h, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: first_follow_hours_dealer_share_2_3h, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: first_follow_hours_dealer_share_3_4h, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: first_follow_hours_dealer_share_gt4h, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: follow_times_dealer_share_lt1, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: follow_times_dealer_share_1_1p5, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: follow_times_dealer_share_1p5_2, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: follow_times_dealer_share_2_3, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+      - {table: dealer_diligence, column: follow_times_dealer_share_gt3, coverage: "MTD: 2025-10 至 2026-10，13/13 行有值"}
+    definition: "每一档 = 该勤勉度指标落在这一档的经销商家数 ÷ 有数据经销商总家数。三个指标（跟进覆盖度、首跟间隔、跟进次数）各自分档，每档的指标和区间不同。（数据字典以其中一项为例：跟进覆盖度低于 80% 的经销商家数 ÷ 有数据经销商总家数。经销商占比，不是线索组占比；四档合计约 100%，因四舍五入可能略有差异。）"
+    note: "三个勤勉度指标的每个分档各占一列，列名 <指标>_dealer_share_<分档>；字典中 13 个分档字段合并为这一条。"
